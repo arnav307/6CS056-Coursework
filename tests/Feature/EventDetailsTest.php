@@ -25,7 +25,7 @@ class EventDetailsTest extends TestCase
         $response = $this->get(route('events.index'));
 
         $response->assertOk();
-        $response->assertSee('View Details');
+        $response->assertSee('View details');
         $response->assertSee(route('events.show', $event));
     }
 

@@ -16,4 +16,12 @@ class EventController extends Controller
 
         return view('events.index', compact('events'));
     }
+
+    /**
+     * Display the specified event details.
+     */
+    public function show(Event $event): View
+    {
+        return view('events.show', compact('event'));
+    }
 }

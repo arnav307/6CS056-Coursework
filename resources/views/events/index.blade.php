@@ -11,70 +11,56 @@
         <script src="https://cdn.tailwindcss.com"></script>
     @endif
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
-    <header class="bg-white border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-            <a href="{{ url('/') }}" class="text-xl font-bold text-indigo-600 tracking-tight">
+<body class="bg-white text-gray-900 min-h-screen antialiased">
+    <header class="bg-black text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <a href="{{ route('events.index') }}" class="text-lg font-bold tracking-tight">
                 Campus Connect
             </a>
-            <nav class="flex items-center gap-6 text-sm font-medium text-slate-600">
-                <a href="{{ route('events.index') }}" class="text-indigo-600 font-semibold">Events</a>
-            </nav>
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-            <div>
-                <h1 class="text-3xl font-bold tracking-tight text-slate-900">Upcoming Events</h1>
-                <p class="mt-1 text-sm text-slate-600">Browse campus workshops, seminars, sports, and social events.</p>
-            </div>
-            <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
-                {{ $events->count() }} {{ Str::plural('Event', $events->count()) }}
-            </span>
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-900">Upcoming Events</h1>
+            <p class="mt-1 text-sm text-gray-600">Workshops, seminars, sports and social events on campus.</p>
         </div>
 
         @if ($events->isEmpty())
-            <div class="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-                <h2 class="text-lg font-semibold text-slate-900">No events found</h2>
-                <p class="mt-1 text-sm text-slate-500">Check back later for upcoming campus events.</p>
+            <div class="rounded border border-dashed border-gray-300 bg-white p-10 text-center">
+                <h2 class="text-base font-semibold text-gray-900">No events found</h2>
+                <p class="mt-1 text-sm text-gray-500">Check back later for upcoming campus events.</p>
             </div>
         @else
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 @foreach ($events as $event)
-                    <article class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow p-6 flex flex-col justify-between">
+                    <article class="bg-white rounded border border-gray-200 shadow-xs p-5 flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
-                                    {{ $event->category }}
-                                </span>
-                                <time datetime="{{ $event->date }}" class="text-xs font-medium text-slate-500">
+                            <p class="text-xs text-gray-500">
+                                <time datetime="{{ $event->date }}">
                                     {{ \Carbon\Carbon::parse($event->date)->format('M d, Y') }}
                                 </time>
-                            </div>
+                                <span> | {{ $event->category }}</span>
+                            </p>
 
-                            <h2 class="text-lg font-semibold text-slate-900 leading-snug">
+                            <h2 class="mt-1 text-base font-bold text-gray-900 leading-snug">
                                 {{ $event->title }}
                             </h2>
 
                             @if (!empty($event->description))
-                                <p class="mt-2 text-sm text-slate-600 line-clamp-2">
+                                <p class="mt-1.5 text-sm text-gray-700 leading-snug line-clamp-2">
                                     {{ $event->description }}
                                 </p>
                             @endif
+
+                            <p class="mt-3 text-sm text-gray-800">
+                                <span class="font-semibold">Where:</span> {{ $event->location }}
+                            </p>
                         </div>
 
-                        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3 text-sm">
-                            <div class="flex items-center text-slate-600 gap-2 min-w-0">
-                                <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                <span class="truncate">{{ $event->location }}</span>
-                            </div>
-
-                            <a href="{{ route('events.show', $event) }}" class="shrink-0 font-semibold text-indigo-600 hover:text-indigo-500 transition-colors">
-                                View Details &rarr;
+                        <div class="mt-3">
+                            <a href="{{ route('events.show', $event) }}" class="text-sm text-blue-600 underline hover:text-blue-800">
+                                View details
                             </a>
                         </div>
                     </article>

@@ -12,13 +12,7 @@
     @endif
 </head>
 <body class="bg-white text-gray-900 min-h-screen antialiased">
-    <header class="bg-black text-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-            <a href="{{ route('events.index') }}" class="text-lg font-bold tracking-tight">
-                Campus Connect
-            </a>
-        </div>
-    </header>
+    @include('partials.header')
 
     <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
         <div class="mb-6">

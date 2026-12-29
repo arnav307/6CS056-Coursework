@@ -12,13 +12,7 @@
     @endif
 </head>
 <body class="bg-white text-gray-900 min-h-screen antialiased">
-    <header class="bg-black text-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
-            <a href="{{ route('events.index') }}" class="text-lg font-bold tracking-tight">
-                Campus Connect
-            </a>
-        </div>
-    </header>
+    @include('partials.header')
 
     <main class="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         <div class="mb-6">
@@ -26,6 +20,18 @@
                 &lt; Back to events
             </a>
         </div>
+
+        @if (session('success'))
+            <div class="mb-6 rounded border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="mb-6 rounded border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                {{ session('error') }}
+            </div>
+        @endif
 
         <article class="bg-white rounded border border-gray-200 shadow-xs p-6 sm:p-8">
             <p class="text-xs text-gray-500">
@@ -58,9 +64,48 @@
 
                 <div>
                     <dt class="inline font-semibold">Capacity:</dt>
-                    <dd class="inline">{{ $event->capacity }} {{ Str::plural('attendee', $event->capacity) }}</dd>
+                    <dd class="inline">
+                        {{ $event->capacity }} {{ Str::plural('attendee', $event->capacity) }}
+                        ({{ max(0, $event->capacity - $registeredCount) }} {{ Str::plural('spot', max(0, $event->capacity - $registeredCount)) }} remaining)
+                    </dd>
                 </div>
             </dl>
+
+            <div class="mt-6 pt-5 border-t border-gray-200">
+                @auth
+                    @if (!auth()->user()->isStudent())
+                        <div class="inline-flex items-center rounded border border-gray-300 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700">
+                            Only student accounts can register for events.
+                        </div>
+                    @elseif ($isRegistered)
+                        <div class="inline-flex items-center rounded border border-green-200 bg-green-50 px-4 py-2 text-sm font-medium text-green-800">
+                            You are registered for this event.
+                        </div>
+                    @elseif ($registeredCount >= $event->capacity)
+                        <div class="inline-flex items-center rounded border border-gray-300 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700">
+                            This event is at full capacity.
+                        </div>
+                    @else
+                        <form method="POST" action="{{ route('events.register', $event) }}">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="rounded bg-black px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-800 cursor-pointer"
+                            >
+                                Register for Event
+                            </button>
+                        </form>
+                    @endif
+                @else
+                    <p class="text-sm text-gray-700">
+                        Please
+                        <a href="{{ route('login') }}" class="text-blue-600 underline hover:text-blue-800">log in</a>
+                        or
+                        <a href="{{ route('register') }}" class="text-blue-600 underline hover:text-blue-800">register</a>
+                        to sign up for this event.
+                    </p>
+                @endauth
+            </div>
         </article>
     </main>
 </body>

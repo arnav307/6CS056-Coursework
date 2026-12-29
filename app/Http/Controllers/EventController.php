@@ -22,6 +22,14 @@ class EventController extends Controller
      */
     public function show(Event $event): View
     {
-        return view('events.show', compact('event'));
+        $registeredCount = $event->registrations()
+            ->where('status', 'registered')
+            ->count();
+
+        $isRegistered = auth()->check()
+            ? $event->registrations()->where('user_id', auth()->id())->exists()
+            : false;
+
+        return view('events.show', compact('event', 'registeredCount', 'isRegistered'));
     }
 }

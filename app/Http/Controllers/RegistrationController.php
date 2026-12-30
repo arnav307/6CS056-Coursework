@@ -7,9 +7,27 @@ use App\Models\Registration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class RegistrationController extends Controller
 {
+    /**
+     * Display the authenticated student's event registrations.
+     */
+    public function index(Request $request): View
+    {
+        $user = $request->user();
+
+        abort_unless($user->isStudent(), 403, 'Only students can view registrations.');
+
+        $registrations = $user->registrations()
+            ->with('event')
+            ->latest()
+            ->get();
+
+        return view('registrations.index', compact('registrations'));
+    }
+
     /**
      * Register the authenticated student for the specified event.
      */
@@ -22,7 +40,11 @@ class RegistrationController extends Controller
         $outcome = DB::transaction(function () use ($event, $user): string {
             $lockedEvent = Event::whereKey($event->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedEvent->registrations()->where('user_id', $user->id)->exists()) {
+            $existingRegistration = $lockedEvent->registrations()
+                ->where('user_id', $user->id)
+                ->first();
+
+            if ($existingRegistration && $existingRegistration->status === 'registered') {
                 return 'duplicate';
             }
 
@@ -34,11 +56,15 @@ class RegistrationController extends Controller
                 return 'full';
             }
 
-            Registration::create([
-                'user_id' => $user->id,
-                'event_id' => $lockedEvent->id,
-                'status' => 'registered',
-            ]);
+            if ($existingRegistration) {
+                $existingRegistration->update(['status' => 'registered']);
+            } else {
+                Registration::create([
+                    'user_id' => $user->id,
+                    'event_id' => $lockedEvent->id,
+                    'status' => 'registered',
+                ]);
+            }
 
             return 'registered';
         });
@@ -54,5 +80,31 @@ class RegistrationController extends Controller
                 ->route('events.show', $event)
                 ->with('success', 'You have successfully registered for this event.'),
         };
+    }
+
+    /**
+     * Cancel the authenticated student's own registration.
+     */
+    public function destroy(Request $request, Registration $registration): RedirectResponse
+    {
+        $user = $request->user();
+
+        abort_unless($user->isStudent(), 403, 'Only students can cancel registrations.');
+        abort_unless($registration->user_id === $user->id, 403, 'You can only cancel your own registrations.');
+
+        if ($registration->status === 'cancelled') {
+            return redirect()
+                ->route('registrations.index')
+                ->with('error', 'This registration has already been cancelled.');
+        }
+
+        $registration->update(['status' => 'cancelled']);
+
+        $redirectRoute = $request->input('redirect_to') === 'event'
+            ? route('events.show', $registration->event_id)
+            : route('registrations.index');
+
+        return redirect($redirectRoute)
+            ->with('success', 'Your registration has been cancelled.');
     }
 }

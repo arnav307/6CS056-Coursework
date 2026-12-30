@@ -22,6 +22,12 @@ Route::post('/logout', [AuthController::class, 'logout'])
 
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
 Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
-Route::post('/events/{event}/register', [RegistrationController::class, 'store'])
-    ->middleware('auth')
-    ->name('events.register');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/events/{event}/register', [RegistrationController::class, 'store'])
+        ->name('events.register');
+    Route::get('/registrations', [RegistrationController::class, 'index'])
+        ->name('registrations.index');
+    Route::delete('/registrations/{registration}', [RegistrationController::class, 'destroy'])
+        ->name('registrations.destroy');
+});

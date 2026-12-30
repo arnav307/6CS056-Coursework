@@ -10,6 +10,11 @@
             </a>
 
             @auth
+                @if (auth()->user()->isStudent())
+                    <a href="{{ route('registrations.index') }}" class="text-gray-300 hover:text-white">
+                        My Registrations
+                    </a>
+                @endif
                 <span class="text-gray-300">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf

@@ -78,8 +78,26 @@
                             Only student accounts can register for events.
                         </div>
                     @elseif ($isRegistered)
-                        <div class="inline-flex items-center rounded border border-green-200 bg-green-50 px-4 py-2 text-sm font-medium text-green-800">
-                            You are registered for this event.
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="inline-flex items-center rounded border border-green-200 bg-green-50 px-4 py-2 text-sm font-medium text-green-800">
+                                You are registered for this event. (Status: {{ ucfirst($registration->status) }})
+                            </div>
+
+                            <form method="POST" action="{{ route('registrations.destroy', $registration) }}">
+                                @csrf
+                                @method('DELETE')
+                                <input type="hidden" name="redirect_to" value="event">
+                                <button
+                                    type="submit"
+                                    class="rounded border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100 cursor-pointer"
+                                >
+                                    Cancel Registration
+                                </button>
+                            </form>
+
+                            <a href="{{ route('registrations.index') }}" class="text-sm text-blue-600 underline hover:text-blue-800">
+                                Manage Registrations
+                            </a>
                         </div>
                     @elseif ($registeredCount >= $event->capacity)
                         <div class="inline-flex items-center rounded border border-gray-300 bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700">

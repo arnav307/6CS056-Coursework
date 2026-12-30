@@ -26,10 +26,12 @@ class EventController extends Controller
             ->where('status', 'registered')
             ->count();
 
-        $isRegistered = auth()->check()
-            ? $event->registrations()->where('user_id', auth()->id())->exists()
-            : false;
+        $registration = auth()->check()
+            ? $event->registrations()->where('user_id', auth()->id())->first()
+            : null;
 
-        return view('events.show', compact('event', 'registeredCount', 'isRegistered'));
+        $isRegistered = $registration?->status === 'registered';
+
+        return view('events.show', compact('event', 'registeredCount', 'isRegistered', 'registration'));
     }
 }

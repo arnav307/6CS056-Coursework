@@ -15,6 +15,11 @@
                         My Registrations
                     </a>
                 @endif
+                @if (auth()->user()->isAdmin())
+                    <a href="{{ route('admin.events.index') }}" class="text-gray-300 hover:text-white">
+                        Manage Events
+                    </a>
+                @endif
                 <span class="text-gray-300">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf
